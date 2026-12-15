@@ -1,6 +1,6 @@
 <title>Anastasya Mains Pull Stream Event Countdowns</title>
 <link rel="icon" href="favicon.ico" sizes="any">
-<meta name="AMC" content="A live countdown page for the Anastasya Mains Pull Stream Event with three session timers, set against a frosty night-sky castle illustration. Each timer shows the date and time in the viewer's own time zone, like a Discord Hammertime timestamp, and has buttons to copy the matching Discord timestamp code. Also called a release countdown or banner timer.">
+<meta name="AMC" content="A live countdown page for the Anastasya Mains Pull Stream Event with three session timers, set against a frosty night-sky castle illustration. Each timer shows the date and time in UTC+8 (Philippine / China Standard Time) and has buttons to copy the matching Discord timestamp code.">
 <meta name="AMC:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,7 +134,8 @@
 </div>
 
 <script>
-  // Times are written for UTC+8 (Shanghai). Each viewer sees them in their own time zone.
+  // Times are written for UTC+8 (Manila / Shanghai). Display is locked to UTC+8 for all viewers.
+  var TZ = "Asia/Manila"; // UTC+8
   var EVENTS = [
     { label: "Session 1", iso: "2026-12-16T11:00:00+08:00" },
     { label: "Session 2", iso: "2026-12-16T19:00:00+08:00" },
@@ -156,8 +157,18 @@
     ev.t = Date.parse(ev.iso);
     ev.unix = Math.floor(ev.t / 1000);
     var d = new Date(ev.t);
-    var dateStr = d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-    var timeStr = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+    var dateStr = d.toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      timeZone: TZ
+    });
+    var timeStr =
+      d.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: TZ
+      }) + " UTC+8";
     var card = document.createElement("section");
     card.className = "card";
     card.tabIndex = -1;
@@ -181,10 +192,15 @@
       b.addEventListener("click", function () {
         var done = function (ok) {
           b.textContent = ok ? "Copied" : code;
-          setTimeout(function () { b.textContent = "Copy " + (fmt === "F" ? "full date" : "relative") + " code"; }, ok ? 1600 : 6000);
+          setTimeout(function () {
+            b.textContent = "Copy " + (fmt === "F" ? "full date" : "relative") + " code";
+          }, ok ? 1600 : 6000);
         };
         try {
-          navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); });
+          navigator.clipboard.writeText(code).then(
+            function () { done(true); },
+            function () { done(false); }
+          );
         } catch (e) { done(false); }
       });
       card.querySelector(".copy").appendChild(b);
@@ -220,7 +236,6 @@
   render();
   setInterval(render, 1000);
 
-  var tz = "";
-  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
-  document.getElementById("tz").textContent = "Times shown in your local time zone" + (tz ? " (" + tz.replace(/_/g, " ") + ")" : "") + ". Original schedule: UTC+8.";
+  document.getElementById("tz").textContent =
+    "Times shown in UTC+8 (Philippine / China Standard Time).";
 </script>
