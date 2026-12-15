@@ -1,0 +1,225 @@
+<title>Anastasya Mains Pull Stream Event Countdowns</title>
+<meta name="claude:search" content="A live countdown page for the Anastasya Mains Pull Stream Event with three session timers, set against a frosty night-sky castle illustration. Each timer shows the date and time in the viewer's own time zone, like a Discord Hammertime timestamp, and has buttons to copy the matching Discord timestamp code. Also called a release countdown or banner timer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Marcellus&display=swap">
+<style>
+  /* Layout: full-bleed night illustration, title top-left, three frosted countdown cards pinned to the bottom so her face stays clear. */
+  :root {
+    --night: #0b0e2e;
+    --panel: rgba(12, 16, 52, 0.66);
+    --ink: #eef4ff;
+    --mute: #aebbe0;
+    --ice: #a9d4ff;
+    --gold: #f2d38a;
+    --line: rgba(169, 212, 255, 0.28);
+    --display: "Marcellus", "Cormorant Garamond", Georgia, serif;
+    --body: "Jost", "Segoe UI", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    background: var(--night);
+    color: var(--ink);
+    font: 400 16px/1.5 var(--body);
+    padding-block: 20px 24px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .bg {
+    position: fixed; inset: 0; z-index: -1;
+    background:
+      linear-gradient(to bottom, rgba(11,14,46,.7) 0%, rgba(11,14,46,0) 22%, rgba(11,14,46,0) 48%, rgba(11,14,46,.88) 100%),
+      url("bg.jpg") 50% 30% / cover no-repeat,
+      var(--night);
+  }
+  .page {
+    min-height: calc(100svh - 44px);
+    max-width: 1120px; margin: 0 auto;
+    display: grid; grid-template-rows: auto 1fr auto; gap: 24px;
+  }
+  header { display: flex; align-items: center; gap: clamp(12px, 3vw, 28px); }
+  .head-text { min-width: 0; display: grid; gap: 4px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--ice);
+    text-shadow: 0 1px 8px rgba(5,8,30,.8);
+  }
+  h1 {
+    margin: 0; font: 400 clamp(1.6rem, 5vw, 3rem)/1.1 var(--display);
+    text-wrap: balance; text-shadow: 0 2px 18px rgba(5,8,30,.85);
+  }
+  h1 em { font-style: normal; color: var(--gold); }
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-self: end; }
+  .card {
+    min-width: 0; padding: 16px 16px 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    display: grid; gap: 12px; align-content: start;
+  }
+  .card.next { border-color: rgba(242, 211, 138, .7); box-shadow: 0 0 32px rgba(242, 211, 138, .14); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .idx { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--mute); }
+  .pill {
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ice);
+  }
+  .next .pill { background: var(--gold); border-color: var(--gold); color: #261c05; font-weight: 600; }
+  .started .pill { color: var(--mute); }
+  .when { font: 400 1.15rem/1.25 var(--display); }
+  .when small { display: block; margin-top: 2px; font: 400 13px/1.4 var(--body); color: var(--mute); }
+  .clock { display: flex; gap: 8px; font-variant-numeric: tabular-nums; }
+  .seg { flex: 1 1 0; min-width: 0; text-align: center; padding: 8px 2px 6px; border-radius: 10px; background: rgba(169, 212, 255, .08); }
+  .seg b { display: block; font: 500 clamp(1.5rem, 3.4vw, 2rem)/1.1 var(--body); letter-spacing: .01em; }
+  .seg span { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+  .rel { margin: 0; font-size: 13px; color: var(--mute); }
+  .copy { display: flex; flex-wrap: wrap; gap: 6px; }
+  .copy button {
+    font: 500 12px/1 var(--body); color: var(--ice); background: transparent; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; max-width: 100%;
+    overflow-wrap: anywhere; text-align: left;
+  }
+  .copy button:hover { background: rgba(169, 212, 255, .14); }
+  .copy button:focus-visible, .card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  footer { margin-top: 12px; font-size: 12px; color: var(--mute); text-align: center; text-shadow: 0 1px 8px rgba(5,8,30,.9); }
+
+  .join {
+    justify-self: start; margin-top: 8px; padding: 10px 16px; border-radius: 10px;
+    background: var(--gold); color: #261c05; font: 600 14px/1.3 var(--body); text-decoration: none;
+    box-shadow: 0 4px 18px rgba(5, 8, 30, .5);
+  }
+  .join:hover { background: #ffe2a0; }
+  .join:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+  .social { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .social a {
+    padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: var(--ice); font: 500 13px/1 var(--body); letter-spacing: .06em; text-decoration: none;
+  }
+  .social a:hover { background: rgba(169, 212, 255, .16); color: var(--ink); }
+  .social a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .credits {
+    margin: 8px 0 0; font-size: 11px; letter-spacing: .08em; line-height: 1.6; text-align: center;
+    color: var(--mute); opacity: .85; text-shadow: 0 1px 8px rgba(5,8,30,.9);
+  }
+
+  @media (max-width: 860px) {
+    .cards { grid-template-columns: 1fr; }
+    .page { min-height: calc(100svh - 44px); }
+  }
+</style>
+
+<div class="bg" role="img" aria-label="Anastasya in an icy gown holding a glowing key before a night-blue castle"></div>
+<div class="page">
+  <header>
+    <div class="head-text">
+      <div class="eyebrow">Countdown</div>
+      <h1><em>Anastasya</em> Mains Pull Stream Event Countdowns</h1>
+      <a class="join" href="https://discord.gg/anastasya" target="_blank" rel="noopener">Click here to Join Anastasya Mains Discord server</a>
+    </div>
+  </header>
+  <main>
+    <div class="cards" id="cards"></div>
+    <footer id="tz"></footer>
+    <nav class="social" aria-label="Community links">
+      <a href="https://discord.gg/anastasya" target="_blank" rel="noopener">Discord</a>
+      <a href="https://x.com/AnastasyaMains" target="_blank" rel="noopener">Twitter</a>
+      <a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit</a>
+    </nav>
+    <p class="credits">Background asset by HoYoverse<br>Website developed by Anastasya Mains &copy; 2026</p>
+  </main>
+</div>
+
+<script>
+  // Times are written for UTC+8 (Shanghai). Each viewer sees them in their own time zone.
+  var EVENTS = [
+    { label: "Session 1", iso: "2026-12-16T11:00:00+08:00" },
+    { label: "Session 2", iso: "2026-12-16T19:00:00+08:00" },
+    { label: "Session 3", iso: "2026-12-17T02:00:00+08:00" }
+  ];
+  var cardsEl = document.getElementById("cards");
+  var rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+
+  function relText(ms) {
+    var s = Math.round(ms / 1000), a = Math.abs(s);
+    if (a < 60) return rtf.format(s, "second");
+    if (a < 3600) return rtf.format(Math.round(s / 60), "minute");
+    if (a < 86400) return rtf.format(Math.round(s / 3600), "hour");
+    return rtf.format(Math.round(s / 86400), "day");
+  }
+
+  EVENTS.forEach(function (ev, i) {
+    ev.t = Date.parse(ev.iso);
+    ev.unix = Math.floor(ev.t / 1000);
+    var d = new Date(ev.t);
+    var dateStr = d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    var timeStr = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+    var card = document.createElement("section");
+    card.className = "card";
+    card.tabIndex = -1;
+    card.innerHTML =
+      '<div class="top"><span class="idx"></span><span class="pill"></span></div>' +
+      '<div class="when"></div>' +
+      '<div class="clock"></div>' +
+      '<p class="rel"></p>' +
+      '<div class="copy"></div>';
+    card.querySelector(".idx").textContent = ev.label;
+    var when = card.querySelector(".when");
+    when.textContent = timeStr;
+    var small = document.createElement("small");
+    small.textContent = dateStr;
+    when.appendChild(small);
+    ["F", "R"].forEach(function (fmt) {
+      var code = "<t:" + ev.unix + ":" + fmt + ">";
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = "Copy " + (fmt === "F" ? "full date" : "relative") + " code";
+      b.addEventListener("click", function () {
+        var done = function (ok) {
+          b.textContent = ok ? "Copied" : code;
+          setTimeout(function () { b.textContent = "Copy " + (fmt === "F" ? "full date" : "relative") + " code"; }, ok ? 1600 : 6000);
+        };
+        try {
+          navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); });
+        } catch (e) { done(false); }
+      });
+      card.querySelector(".copy").appendChild(b);
+    });
+    ev.el = card;
+    ev.pill = card.querySelector(".pill");
+    ev.clock = card.querySelector(".clock");
+    ev.rel = card.querySelector(".rel");
+    cardsEl.appendChild(card);
+  });
+
+  function render() {
+    var now = Date.now();
+    var nextIdx = EVENTS.findIndex(function (e) { return e.t > now; });
+    EVENTS.forEach(function (ev, i) {
+      var diff = ev.t - now, started = diff <= 0, a = Math.abs(diff);
+      var s = Math.floor(a / 1000);
+      var parts = [
+        { v: Math.floor(s / 86400), u: "days", show: s >= 86400 },
+        { v: Math.floor(s % 86400 / 3600), u: "hours", show: true },
+        { v: Math.floor(s % 3600 / 60), u: "min", show: true },
+        { v: s % 60, u: "sec", show: true }
+      ].filter(function (p) { return p.show; });
+      ev.clock.innerHTML = parts.map(function (p) {
+        return '<div class="seg"><b>' + pad(p.v) + '</b><span>' + p.u + '</span></div>';
+      }).join("");
+      ev.el.classList.toggle("next", i === nextIdx);
+      ev.el.classList.toggle("started", started);
+      ev.pill.textContent = started ? "Started" : (i === nextIdx ? "Next up" : "Upcoming");
+      ev.rel.textContent = started ? "Began " + relText(diff) + ", counting up" : "Starts " + relText(diff);
+    });
+  }
+  render();
+  setInterval(render, 1000);
+
+  var tz = "";
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  document.getElementById("tz").textContent = "Times shown in your local time zone" + (tz ? " (" + tz.replace(/_/g, " ") + ")" : "") + ". Original schedule: UTC+8.";
+</script>
